@@ -71,11 +71,13 @@ if (Test-Path $d) { Remove-Item -Recurse -Force $d }
 New-Item -ItemType Directory -Force $d | Out-Null
 $env:PATH = "$Java8Bin;" + $env:PATH
 $env:JVM_ARGS = "-Dfile.encoding=UTF-8"
-& $JMeterBat -n -t performans\bankaccount-yuk-testi.jmx `
-    -Jprotokol=https -Jsunucu=lab.mykucukkara.com -Jport=443 "-JonEk=/s/$token" `
-    -Jkullanici=$Kullanici -Jsure=$Sure -JtransferKullanici=20 -JtransferSure=30 `
-    "-JsonucDizini=$d" -l "$d\sonuclar.jtl" -e -o "$d\html-rapor" -j "$env:TEMP\jmeter-canli.log" |
-    Select-String -Pattern "summary =|end of run"
+# Arguman tirnaklari: PowerShell 5.1, "-Jsunucu=lab.mykucukkara.com" gibi noktali argumanlari bolebiliyor.
+# "< nul": jmeter.bat hata durumunda "pause" ile tus bekler; girdi bos verilerek takilmasi onlenir.
+$jmeterCikti = "$env:TEMP\jmeter-canli-cikti.txt"
+cmd /c "`"$JMeterBat`" -n -t performans\bankaccount-yuk-testi.jmx `"-Jprotokol=https`" `"-Jsunucu=lab.mykucukkara.com`" `"-Jport=443`" `"-JonEk=/s/$token`" `"-Jkullanici=$Kullanici`" `"-Jsure=$Sure`" `"-JtransferKullanici=20`" `"-JtransferSure=30`" `"-JsonucDizini=$d`" -l `"$d\sonuclar.jtl`" -e -o `"$d\html-rapor`" -j `"$env:TEMP\jmeter-canli.log`" > `"$jmeterCikti`" 2>&1 < nul"
+Get-Content $jmeterCikti | Select-String -Pattern "summary =|end of run|Error|error" | ForEach-Object { $_.Line -replace [regex]::Escape($token), '<TOKEN>' }
+Remove-Item $jmeterCikti -ErrorAction SilentlyContinue
+if (-not (Test-Path "$d\sonuclar.jtl")) { Write-Host "      JMeter sonuc uretmedi; gunluk: $env:TEMP\jmeter-canli.log" -ForegroundColor Yellow }
 
 Write-Host "`n[4/4] Ozet ve token temizligi..."
 python -I performans\ozet_cikar.py $d
