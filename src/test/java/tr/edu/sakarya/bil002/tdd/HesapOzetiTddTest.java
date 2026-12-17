@@ -1,5 +1,7 @@
 package tr.edu.sakarya.bil002.tdd;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,6 +13,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import tr.edu.sakarya.bil002.dto.AccountSummary;
+import tr.edu.sakarya.bil002.exception.AccountNotFoundException;
 import tr.edu.sakarya.bil002.model.Account;
 import tr.edu.sakarya.bil002.service.AccountService;
 
@@ -85,5 +89,21 @@ class HesapOzetiTddTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    @DisplayName("TDD-05 (refactor) servis katmanı: getAccountSummary aynı toplamları döndürür")
+    void ozet_servisKatmani_ayniSonuc() {
+        Account hesap = accountService.createAccount("Servis Özet", "PREMIUM", 500.0);
+        accountService.deposit(hesap.getAccountNumber(), 1_000.0);
+        accountService.withdraw(hesap.getAccountNumber(), 200.0);
+
+        AccountSummary ozet = accountService.getAccountSummary(hesap.getAccountNumber());
+
+        assertEquals(hesap.getAccountNumber(), ozet.accountNumber());
+        assertEquals(1_000.0, ozet.totalDeposited(), 0.001);
+        assertEquals(200.0, ozet.totalWithdrawn(), 0.001);
+        assertEquals(2, ozet.transactionCount());
+        assertThrows(AccountNotFoundException.class, () -> accountService.getAccountSummary("9090909091"));
     }
 }
