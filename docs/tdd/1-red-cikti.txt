@@ -1,0 +1,21 @@
+﻿           Status = 404
+             Body = {"timestamp":"2026-12-17T18:25:32.1481465","status":404,"error":"Not Found","message":"No static resource api/accounts/7487441607/summary.","path":"/api/accounts/7487441607/summary"}
+           Status = 404
+             Body = {"timestamp":"2026-12-17T18:25:32.6098828","status":404,"error":"Not Found","message":"No static resource api/accounts/7554189681/summary.","path":"/api/accounts/7554189681/summary"}
+           Status = 404
+             Body = {"timestamp":"2026-12-17T18:25:32.6576314","status":404,"error":"Not Found","message":"No static resource api/accounts/3283127108/summary.","path":"/api/accounts/3283127108/summary"}
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 9.901 s <<< FAILURE! -- in tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest
+[ERROR] tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest.ozet_yeniHesap_sifirlar -- Time elapsed: 0.780 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+[ERROR] tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest.ozet_transferVeFaiz_toplamlaraGirmez -- Time elapsed: 0.300 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+[ERROR] tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest.ozet_yatirmaVeCekimSonrasi_dogruToplamlar -- Time elapsed: 0.047 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+[ERROR]   HesapOzetiTddTest.ozet_transferVeFaiz_toplamlaraGirmez:75 Status expected:<200> but was:<404>
+[ERROR]   HesapOzetiTddTest.ozet_yatirmaVeCekimSonrasi_dogruToplamlar:47 Status expected:<200> but was:<404>
+[ERROR]   HesapOzetiTddTest.ozet_yeniHesap_sifirlar:60 Status expected:<200> but was:<404>
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
