@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="BIL002 BankAccount API" tests="33" time="5.269">
+  <testsuite name="01 Hazırlık - hesap açma / Ayşe Yılmaz (STANDARD, 1000 TL)" id="267c54f3-c0f2-4877-9d07-5c64b07049d6" timestamp="2026-12-17T16:35:36.411Z" tests="4" failures="0" errors="0" time="0.354">
+    <testcase name="201 veya 200 döndü" time="0.354" classname="01HazirlikHesapAcmaAyseYilmazStandard1000Tl"/>
+    <testcase name="HTTP 201 Created (API referansı)" time="0.354" classname="01HazirlikHesapAcmaAyseYilmazStandard1000Tl"/>
+    <testcase name="ACTIVE ve 10 haneli numara (R-1.5, R-1.6)" time="0.354" classname="01HazirlikHesapAcmaAyseYilmazStandard1000Tl"/>
+    <testcase name="Başlangıç bakiyesi 1000" time="0.354" classname="01HazirlikHesapAcmaAyseYilmazStandard1000Tl"/>
+  </testsuite>
+  <testsuite name="01 Hazırlık - hesap açma / Mehmet Kaya (STANDARD, 0 TL)" id="96a6ddcb-036f-44c8-96e9-d065b451ad04" timestamp="2026-12-17T16:35:36.411Z" tests="4" failures="0" errors="0" time="0.137">
+    <testcase name="201 veya 200 döndü" time="0.137" classname="01HazirlikHesapAcmaMehmetKayaStandard0Tl"/>
+    <testcase name="HTTP 201 Created (API referansı)" time="0.137" classname="01HazirlikHesapAcmaMehmetKayaStandard0Tl"/>
+    <testcase name="ACTIVE ve 10 haneli numara (R-1.5, R-1.6)" time="0.137" classname="01HazirlikHesapAcmaMehmetKayaStandard0Tl"/>
+    <testcase name="Başlangıç bakiyesi 0" time="0.137" classname="01HazirlikHesapAcmaMehmetKayaStandard0Tl"/>
+  </testsuite>
+  <testsuite name="01 Hazırlık - hesap açma / Kapanacak Hesap (STANDARD, 100 TL)" id="1815f80f-4ea6-40df-ad64-f252c78fb59c" timestamp="2026-12-17T16:35:36.411Z" tests="4" failures="0" errors="0" time="0.143">
+    <testcase name="201 veya 200 döndü" time="0.143" classname="01HazirlikHesapAcmaKapanacakHesapStandard100Tl"/>
+    <testcase name="HTTP 201 Created (API referansı)" time="0.143" classname="01HazirlikHesapAcmaKapanacakHesapStandard100Tl"/>
+    <testcase name="ACTIVE ve 10 haneli numara (R-1.5, R-1.6)" time="0.143" classname="01HazirlikHesapAcmaKapanacakHesapStandard100Tl"/>
+    <testcase name="Başlangıç bakiyesi 100" time="0.143" classname="01HazirlikHesapAcmaKapanacakHesapStandard100Tl"/>
+  </testsuite>
+  <testsuite name="01 Hazırlık - hesap açma / API-02 Boş ad -> 400" id="4440f622-9202-43fa-ba60-4abd27698134" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.161">
+    <testcase name="HTTP 400 (R-1.1)" time="0.161" classname="01HazirlikHesapAcmaApi02BosAd400"/>
+    <testcase name="Hata gövdesi §7 formatında" time="0.161" classname="01HazirlikHesapAcmaApi02BosAd400"/>
+  </testsuite>
+  <testsuite name="01 Hazırlık - hesap açma / API-03 Geçersiz tür -> 400" id="96772b07-2b2c-4f54-9a4c-a6328c4bac1f" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.196">
+    <testcase name="HTTP 400 (R-1.2)" time="0.196" classname="01HazirlikHesapAcmaApi03GecersizTur400"/>
+    <testcase name="Hata gövdesi §7 formatında" time="0.196" classname="01HazirlikHesapAcmaApi03GecersizTur400"/>
+  </testsuite>
+  <testsuite name="01 Hazırlık - hesap açma / API-05 Negatif başlangıç bakiyesi -> 400 [H-01]" id="5f277b39-4c3a-46ce-8f3c-ac0050d7f9bf" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.152">
+    <testcase name="HTTP 400 (R-1.4)" time="0.152" classname="01HazirlikHesapAcmaApi05NegatifBaslangicBakiyesi400H01">
+      <failure type="AssertionFailure" message="expected response to have status code 400 but got 201">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 01 Hazırlık - hesap açma / API-05 Negatif başlangıç bakiyesi -> 400 [H-01].]]>
+        <![CDATA[Test description: HTTP 400 (R-1.4).]]>
+        <![CDATA[Error message: expected response to have status code 400 but got 201.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 400 but got 201
+   at Object.eval sandbox-script.js:1:6).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="02 Sorgulama / API-06 Tüm hesaplar -> 200" id="6d9bbaf9-6235-4979-85dd-8f8ec5070c52" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.180">
+    <testcase name="HTTP 200" time="0.180" classname="02SorgulamaApi06TumHesaplar200"/>
+    <testcase name="Dizi ve açılan hesabı içeriyor" time="0.180" classname="02SorgulamaApi06TumHesaplar200"/>
+  </testsuite>
+  <testsuite name="02 Sorgulama / API-07 Hesap bilgisi -> 200" id="1f5d9c5d-dccb-4f0b-a3c5-0b5ee692d1fe" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.154">
+    <testcase name="HTTP 200 (R-10.1)" time="0.154" classname="02SorgulamaApi07HesapBilgisi200"/>
+    <testcase name="Bakiye 1000" time="0.154" classname="02SorgulamaApi07HesapBilgisi200"/>
+  </testsuite>
+  <testsuite name="02 Sorgulama / API-08 Olmayan hesap -> 404 [H-14]" id="e2548725-04ea-4339-8497-c83f9bbb7df8" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.170">
+    <testcase name="HTTP 404 (R-10.2)" time="0.170" classname="02SorgulamaApi08OlmayanHesap404H14">
+      <failure type="AssertionFailure" message="expected response to have status code 404 but got 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 02 Sorgulama / API-08 Olmayan hesap -> 404 [H-14].]]>
+        <![CDATA[Test description: HTTP 404 (R-10.2).]]>
+        <![CDATA[Error message: expected response to have status code 404 but got 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 404 but got 200
+   at Object.eval sandbox-script.js:1:9).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="03 Para yatırma ve çekme / API-09 Para yatır 500 -> 200" id="8536fedd-780a-45f0-85c9-61a755314c98" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.172">
+    <testcase name="HTTP 200" time="0.172" classname="03ParaYatirmaVeCekmeApi09ParaYatir500200"/>
+    <testcase name="Bakiye 1500" time="0.172" classname="03ParaYatirmaVeCekmeApi09ParaYatir500200"/>
+  </testsuite>
+  <testsuite name="03 Para yatırma ve çekme / API-12 Para yatır 0 -> 400 [H-03]" id="96d20aea-2c36-4e67-81d8-fcde6fc562de" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.146">
+    <testcase name="HTTP 400 (R-2.2)" time="0.146" classname="03ParaYatirmaVeCekmeApi12ParaYatir0400H03">
+      <failure type="AssertionFailure" message="expected response to have status code 400 but got 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 03 Para yatırma ve çekme / API-12 Para yatır 0 -> 400 [H-03].]]>
+        <![CDATA[Test description: HTTP 400 (R-2.2).]]>
+        <![CDATA[Error message: expected response to have status code 400 but got 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 400 but got 200
+   at Object.eval sandbox-script.js:1:11).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="03 Para yatırma ve çekme / API-10 Eksik amount -> 400" id="17a4d9dd-9658-49dc-8cfe-04ffb11c9a4d" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.136">
+    <testcase name="HTTP 400" time="0.136" classname="03ParaYatirmaVeCekmeApi10EksikAmount400"/>
+    <testcase name="Hata gövdesi §7 formatında" time="0.136" classname="03ParaYatirmaVeCekmeApi10EksikAmount400"/>
+  </testsuite>
+  <testsuite name="03 Para yatırma ve çekme / API-11 Limit aşımı 10.000,01 -> 422" id="5b972b6a-3379-4ab0-bf85-e2b1aea8dec1" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.157">
+    <testcase name="HTTP 422 (R-2.4)" time="0.157" classname="03ParaYatirmaVeCekmeApi11LimitAsimi1000001422"/>
+    <testcase name="Hata gövdesi §7 formatında" time="0.157" classname="03ParaYatirmaVeCekmeApi11LimitAsimi1000001422"/>
+  </testsuite>
+  <testsuite name="03 Para yatırma ve çekme / API-10b Olmayan hesaba yatır -> 404" id="70916f90-05ad-4c6d-a403-331eddf8f9e5" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="0" errors="0" time="0.138">
+    <testcase name="HTTP 404 (R-2.1)" time="0.138" classname="03ParaYatirmaVeCekmeApi10BOlmayanHesabaYatir404"/>
+  </testsuite>
+  <testsuite name="03 Para yatırma ve çekme / API-13 Para çek 200 -> 200" id="46016a9c-b01f-4252-b5df-42ca833c292b" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.188">
+    <testcase name="HTTP 200" time="0.188" classname="03ParaYatirmaVeCekmeApi13ParaCek200200"/>
+    <testcase name="Bakiye 1300" time="0.188" classname="03ParaYatirmaVeCekmeApi13ParaCek200200"/>
+  </testsuite>
+  <testsuite name="03 Para yatırma ve çekme / API-13b Yetersiz bakiye -> 422" id="6ef2af03-56b1-41af-91ea-1aac9d115179" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.137">
+    <testcase name="HTTP 422 (R-3.4)" time="0.137" classname="03ParaYatirmaVeCekmeApi13BYetersizBakiye422"/>
+    <testcase name="Hata gövdesi §7 formatında" time="0.137" classname="03ParaYatirmaVeCekmeApi13BYetersizBakiye422"/>
+  </testsuite>
+  <testsuite name="04 Transfer / API-22 Transfer 300 -> 200" id="61a39c91-4132-4ee2-b211-738dd63ba2bb" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.155">
+    <testcase name="HTTP 200" time="0.155" classname="04TransferApi22Transfer300200"/>
+    <testcase name="Mesaj: Transfer başarılı" time="0.155" classname="04TransferApi22Transfer300200"/>
+  </testsuite>
+  <testsuite name="04 Transfer / API-22b Hedef bakiye 300" id="ca378bad-a7b2-46f8-8551-e8c75a1687a9" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.171">
+    <testcase name="HTTP 200" time="0.171" classname="04TransferApi22BHedefBakiye300"/>
+    <testcase name="Bakiye 300" time="0.171" classname="04TransferApi22BHedefBakiye300"/>
+  </testsuite>
+  <testsuite name="04 Transfer / API-26 Aynı hesaba transfer -> 400 [H-09]" id="6792c397-75fd-4727-a31e-53a28073f40e" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.135">
+    <testcase name="HTTP 400 (R-4.4)" time="0.135" classname="04TransferApi26AyniHesabaTransfer400H09">
+      <failure type="AssertionFailure" message="expected response to have status code 400 but got 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 04 Transfer / API-26 Aynı hesaba transfer -> 400 [H-09].]]>
+        <![CDATA[Test description: HTTP 400 (R-4.4).]]>
+        <![CDATA[Error message: expected response to have status code 400 but got 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 400 but got 200
+   at Object.eval sandbox-script.js:1:19).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="04 Transfer / API-23 Eksik alan -> 400" id="8402804e-9dba-4503-997c-06ddbf1f22e0" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.146">
+    <testcase name="HTTP 400" time="0.146" classname="04TransferApi23EksikAlan400"/>
+    <testcase name="Hata gövdesi §7 formatında" time="0.146" classname="04TransferApi23EksikAlan400"/>
+  </testsuite>
+  <testsuite name="04 Transfer / API-24 Yetersiz bakiye -> 422" id="3d024fdc-b3b9-4c57-a0af-093830e9e91b" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="0" errors="0" time="0.141">
+    <testcase name="HTTP 422 (R-4.5)" time="0.141" classname="04TransferApi24YetersizBakiye422"/>
+  </testsuite>
+  <testsuite name="05 Faiz ve işlem geçmişi / API-19 Faiz uygula (STANDARD 1.000) -> 1.002,50 [H-12]" id="b8325037-cb23-45cc-b81b-871b22ae81a5" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="1" errors="0" time="0.135">
+    <testcase name="HTTP 200" time="0.135" classname="05FaizVeIslemGecmisiApi19FaizUygulaStandard1000100250H12"/>
+    <testcase name="Bakiye 1002.5" time="0.135" classname="05FaizVeIslemGecmisiApi19FaizUygulaStandard1000100250H12">
+      <failure type="AssertionFailure" message="expected 1002 to be close to 1002.5 +/- 0.001">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 05 Faiz ve işlem geçmişi / API-19 Faiz uygula (STANDARD 1.000) -> 1.002,50 [H-12].]]>
+        <![CDATA[Test description: Bakiye 1002.5.]]>
+        <![CDATA[Error message: expected 1002 to be close to 1002.5 +/- 0.001.]]>
+        <![CDATA[Stacktrace: AssertionError: expected 1002 to be close to 1002.5 +/- 0.001
+   at Object.eval sandbox-script.js:2:22).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="05 Faiz ve işlem geçmişi / API-21 İşlem geçmişi -> 200, en yeni ilk" id="adde42a2-c8e5-4d73-9b9f-b57de2af7b66" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.148">
+    <testcase name="HTTP 200" time="0.148" classname="05FaizVeIslemGecmisiApi21IslemGecmisi200EnYeniIlk"/>
+    <testcase name="En yeni işlem ilk sırada (R-9.3)" time="0.148" classname="05FaizVeIslemGecmisiApi21IslemGecmisi200EnYeniIlk"/>
+  </testsuite>
+  <testsuite name="05 Faiz ve işlem geçmişi / API-27 Alternatif geçmiş yolu -> 200" id="e9d0d683-9a75-4599-a505-14d8fec04281" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.147">
+    <testcase name="HTTP 200" time="0.147" classname="05FaizVeIslemGecmisiApi27AlternatifGecmisYolu200"/>
+    <testcase name="Hedef hesapta TRANSFER kaydı" time="0.147" classname="05FaizVeIslemGecmisiApi27AlternatifGecmisYolu200"/>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-15 Dondur -> 200 FROZEN" id="9cfbd830-49c4-4ea9-805d-4e7215515a7b" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.162">
+    <testcase name="HTTP 200" time="0.162" classname="06HesapDurumuApi15Dondur200Frozen"/>
+    <testcase name="FROZEN" time="0.162" classname="06HesapDurumuApi15Dondur200Frozen"/>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-16 Tekrar dondur -> 409 [H-10]" id="feb5ad4a-7f50-4563-9f08-9ec35f64599b" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.142">
+    <testcase name="HTTP 409 (R-5.1)" time="0.142" classname="06HesapDurumuApi16TekrarDondur409H10">
+      <failure type="AssertionFailure" message="expected response to have status code 409 but got 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 06 Hesap durumu / API-16 Tekrar dondur -> 409 [H-10].]]>
+        <![CDATA[Test description: HTTP 409 (R-5.1).]]>
+        <![CDATA[Error message: expected response to have status code 409 but got 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 409 but got 200
+   at Object.eval sandbox-script.js:1:26).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-11b Dondurulmuş hesaba yatır -> 409" id="cc1d8590-c89f-45b8-a848-f598aaab0a74" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.138">
+    <testcase name="HTTP 409 (R-2.3)" time="0.138" classname="06HesapDurumuApi11BDondurulmusHesabaYatir409"/>
+    <testcase name="Hata gövdesi §7 formatında" time="0.138" classname="06HesapDurumuApi11BDondurulmusHesabaYatir409"/>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-14 Dondurulmuş hesaptan çek -> 409 [H-04]" id="5125d57a-2bfa-485b-a2b1-05e07e47d9ff" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.175">
+    <testcase name="HTTP 409 (R-3.3)" time="0.175" classname="06HesapDurumuApi14DondurulmusHesaptanCek409H04">
+      <failure type="AssertionFailure" message="expected response to have status code 409 but got 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 06 Hesap durumu / API-14 Dondurulmuş hesaptan çek -> 409 [H-04].]]>
+        <![CDATA[Test description: HTTP 409 (R-3.3).]]>
+        <![CDATA[Error message: expected response to have status code 409 but got 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 409 but got 200
+   at Object.eval sandbox-script.js:1:28).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-25 Dondurulmuş hesaba transfer -> 409 [H-08]" id="4838d5c9-cb9d-4b2a-a30b-e07995b156a5" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.139">
+    <testcase name="HTTP 409 (R-4.3)" time="0.139" classname="06HesapDurumuApi25DondurulmusHesabaTransfer409H08">
+      <failure type="AssertionFailure" message="expected response to have status code 409 but got 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 06 Hesap durumu / API-25 Dondurulmuş hesaba transfer -> 409 [H-08].]]>
+        <![CDATA[Test description: HTTP 409 (R-4.3).]]>
+        <![CDATA[Error message: expected response to have status code 409 but got 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 409 but got 200
+   at Object.eval sandbox-script.js:1:29).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-15b Dondurmayı kaldır -> 200 ACTIVE" id="9af5bed7-c81b-43b5-a785-a89ef0e5d6bc" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="0" errors="0" time="0.145">
+    <testcase name="HTTP 200" time="0.145" classname="06HesapDurumuApi15BDondurmayiKaldir200Active"/>
+    <testcase name="ACTIVE" time="0.145" classname="06HesapDurumuApi15BDondurmayiKaldir200Active"/>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-15c Aktif hesabı çöz -> 409" id="05de8ae2-228a-4f36-8304-05bf739b7135" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="0" errors="0" time="0.153">
+    <testcase name="HTTP 409 (R-6.1)" time="0.153" classname="06HesapDurumuApi15CAktifHesabiCoz409"/>
+  </testsuite>
+  <testsuite name="06 Hesap durumu / API-18 Bakiyeli hesabı kapat -> 409 [H-11]" id="45d50aa3-b118-45c6-81cf-6a77a2fd6bff" timestamp="2026-12-17T16:35:36.411Z" tests="1" failures="1" errors="0" time="0.175">
+    <testcase name="HTTP 409 (R-7.2)" time="0.175" classname="06HesapDurumuApi18BakiyeliHesabiKapat409H11">
+      <failure type="AssertionFailure" message="expected response to have status code 409 but got 200">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 06 Hesap durumu / API-18 Bakiyeli hesabı kapat -> 409 [H-11].]]>
+        <![CDATA[Test description: HTTP 409 (R-7.2).]]>
+        <![CDATA[Error message: expected response to have status code 409 but got 200.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 409 but got 200
+   at Object.eval sandbox-script.js:1:32).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="07 Yalnızca yerel - TDD hesap özeti / TDD Hesap özeti -> 200" id="99fa9f5f-a672-4ce3-808b-89df3f6b7919" timestamp="2026-12-17T16:35:36.411Z" tests="2" failures="2" errors="0" time="0.141">
+    <testcase name="HTTP 200" time="0.141" classname="07YalnizcaYerelTddHesapOzetiTddHesapOzeti200">
+      <failure type="AssertionFailure" message="expected response to have status code 200 but got 404">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 07 Yalnızca yerel - TDD hesap özeti / TDD Hesap özeti -> 200.]]>
+        <![CDATA[Test description: HTTP 200.]]>
+        <![CDATA[Error message: expected response to have status code 200 but got 404.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 200 but got 404
+   at Object.eval sandbox-script.js:1:33).]]>
+      </failure>
+    </testcase>
+    <testcase name="Özet alanları" time="0.141" classname="07YalnizcaYerelTddHesapOzetiTddHesapOzeti200">
+      <failure type="AssertionFailure" message="expected { …(5) } to have keys 'accountNumber', 'totalDeposited', 'totalWithdrawn', and 'transactionCount'">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: fd7ca0d4-f93b-59c3-9c0c-5b33cd179b50.]]>
+        <![CDATA[Collection name: BIL002 BankAccount API.]]>
+        <![CDATA[Request name: 07 Yalnızca yerel - TDD hesap özeti / TDD Hesap özeti -> 200.]]>
+        <![CDATA[Test description: Özet alanları.]]>
+        <![CDATA[Error message: expected { …(5) } to have keys 'accountNumber', 'totalDeposited', 'totalWithdrawn', and 'transactionCount'.]]>
+        <![CDATA[Stacktrace: AssertionError: expected { …(5) } to have keys 'accountNumber', 'totalDeposited', 'totalWithdrawn', and 'transactionCount'
+   at Object.eval sandbox-script.js:2:33).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

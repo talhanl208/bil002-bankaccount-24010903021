@@ -1,0 +1,15 @@
+SENARYO 1 - Ayni hesaba eszamanli para yatirma (10 TL)
+  Baslangic bakiyesi      : 1000
+  Basarili (200) yatirma  : 5127
+  Beklenen bakiye         : 52270
+  Gerceklesen bakiye      : 46930.0
+  Kaybolan tutar          : 5340.0
+  Sonuc                   : TUTARSIZ (kayip guncelleme / lost update)
+
+SENARYO 2 - A ve B arasinda eszamanli transfer (A->B 7 TL, B->A 3 TL)
+  Baslangic toplami       : 100000
+  Son bakiye A            : 46510.0
+  Son bakiye B            : 53468.0
+  Son toplam              : 99978.0
+  Fark (olusan/kaybolan)  : 22.0
+  Sonuc                   : TUTARSIZ (toplam bakiye korunmadi)

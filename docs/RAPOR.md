@@ -19,7 +19,8 @@
 | Beyaz kutu testleri | 19 (6'sı `@hata`) |
 | BDD: kendi feature dosyası / senaryo örneği | 6 dosya, 29 senaryo, 56 örnek koşusu (17'si `@hata`) |
 | Entegrasyon (MockMvc) + eşzamanlılık | 27 + 2 (13'ü `@hata`) |
-| Postman koleksiyonu (newman) | 33 istek, 61 doğrulama (9'u kasıtlı hatada kırmızı) |
+| Postman koleksiyonu (newman) | 33 istek, 61 doğrulama (yerel: 9 kırmızı, hepsi `[H-xx]`; canlı: 11 kırmızı, 2'si yalnızca yerelde olan TDD uç noktası) |
+| Canlı servis (lab.mykucukkara.com) | Kabul 25 kontrol / 15 sapma; JMeter 12.265 istek, 90p 157 ms, **5.340 TL kayıp** (H-16) |
 | `service` paketi kapsamı (JaCoCo) | **Dal %98 (51/52), satır %100 (132/132), komut %100 (669/669)** |
 | Bulunan farklı hata | **17** (H-01 … H-17; H-02 kullanılmadı, bkz. Bölüm 9) |
 | CI | Yeşil (`mvn test -DexcludedGroups=hata` + Checkstyle), `@hata` özeti Summary sayfasında |
@@ -375,7 +376,7 @@ sapıyor**. Sapan kontroller ve karşılık gelen hatalar:
 | LV-21, LV-22 | H-12 |
 | LV-C1, LV-C2 | H-16 |
 
-Canlı servise karşı sonuçlar: `canli-servis/sonuclar/kabul_canli.md` (bkz. Bölüm 7.2).
+Canlı servise karşı sonuç (`canli-servis/sonuclar/kabul_canli.md`): yine **25 kontrolden 15 sapma**, aynı kontrollerde. Ayrıntı Bölüm 7.2'de.
 
 ---
 
@@ -434,7 +435,64 @@ Sonuçlar `performans/sonuclar/canli/`, `canli-servis/sonuclar/kabul_canli.md` v
 `docs/postman/sonuclar/newman-canli.txt` dosyalarına yazılır.
 
 <!-- CANLI_SONUC_BASLANGIC -->
-> Canlı koşu sonuçları bu bölüme eklenecek.
+Koşu tarihi: 17 Aralık 2026, 19:33–19:47. Ortam: canlı örnek (`https://lab.mykucukkara.com/s/<TOKEN>`).
+Token hiçbir dosyada yer almıyor, betik çıktı dosyalarında `<TOKEN>` ile değiştirdi.
+
+**a) Kabul ve keşif testi** (`canli-servis/sonuclar/kabul_canli.md`): 25 kontrolün **15'i gereksinimden
+sapıyor**. Bu, yerel sonuçla birebir aynı: LV-04, 05, 06, 10, 11, 13, 14, 15, 16, 18, 19, 21, 22, C1, C2.
+Böylece H-01, H-03–H-06, H-08–H-14 ve H-16 canlı serviste de **yeniden üretildi**. Eşzamanlılık kontrolleri:
+
+| Kontrol | Beklenen | Gerçekleşen (canlı) | Hata |
+|---------|----------|---------------------|------|
+| LV-C1: 20 kullanıcı × 15 eşzamanlı yatırma (10 TL), PREMIUM 1.000 | 4.000,00 | **3.740,00** (260 TL kayıp) | H-16 |
+| LV-C2: 20 kullanıcı A↔B transfer, toplam 100.000 | 100.000,00 | **99.994,00** | H-16 |
+
+Gözlem: Eşzamanlı yük altında canlı sunucu TLS bağlantılarını sık sık kopardı (`ConnectionResetError`,
+ara sıra `TimeoutError`). Betik bağlantı düzeyindeki bu hataları artan beklemeyle en fazla 5 kez
+yeniden deniyor. HTTP 4xx/5xx yanıtları ise yeniden denenmiyor, çünkü onlar test edilen davranıştır.
+Sıralı kontrollerde istekler arasına 0,2 sn bekleme kondu (saygılı kullanım).
+
+**b) Postman koleksiyonu, newman** (`docs/postman/sonuclar/newman-canli.txt`, `newman-canli-junit.xml`):
+33 istek, 61 doğrulama, **11 kırmızı**, ortalama yanıt süresi 159 ms. Kırmızıların 9'u, yereldeki gibi
+`[H-xx]` etiketli kasıtlı hata doğrulamaları. Kalan 2'si "07 Yalnızca yerel" klasöründe: TDD ile
+**bizim eklediğimiz** `/summary` uç noktası canlı sunucuda bulunmadığı için 404 dönüyor. Bu beklenen
+bir sonuç, uygulama hatası değil.
+
+**c) JMeter yük testi**: aynı plan, 50 + 20 kullanıcı, 60 + 30 sn. Sonuçlar `performans/sonuclar/canli/`
+altında (`sonuclar.jtl`, `ozet.md`, `html-rapor/`, `tutarlilik.txt`).
+
+| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
+|---------|------------------|------------------------|----------|-----------------------|--------|
+| 01 POST deposit (10 TL) | 50 | 181,3 | 159 | 85,6 | 0,19 (10 soket hatası/zaman aşımı) |
+| 02 GET bakiye sorgula | 50 | 165,7 | 157 | 86,0 | 0,04 (2 zaman aşımı) |
+| 03 POST transfer A→B (7 TL) | 20 | 171,2 | 154 | 33,7 | 0,99 (7 × HTTP 500, 3 soket hatası) |
+| 04 POST transfer B→A (3 TL) | 20 | 165,0 | 152 | 33,9 | 0,80 (8 × HTTP 500) |
+| **Toplam** (12.265 istek, ~94 sn) | 70 | 172,6 | 157 | 136,0 | 0,24 |
+
+![JMeter canlı dashboard](img/jmeter-canli-dashboard.png)
+
+Tutarlılık bulguları (`performans/sonuclar/canli/tutarlilik.txt`):
+
+- **Senaryo 1:** 5.127 yatırma HTTP 200 döndü. Beklenen bakiye 1.000 + 5.127 × 10 = **52.270 TL**,
+  gerçekleşen **46.930 TL**. **5.340 TL** (534 başarılı işlem, yaklaşık %10) kayboldu → **H-16 canlıda
+  kanıtlandı.**
+- **Senaryo 2:** A = 46.510, B = 53.468, toplam **99.978 TL**. **22 TL** kayboldu (G-5) → **H-16**.
+  15 transfer **HTTP 500** ile düştü → **H-17 canlıda da görüldü.**
+
+**Yerel ve canlı karşılaştırması:**
+
+| Ölçüt | Yerel | Canlı | Yorum |
+|-------|-------|-------|-------|
+| Ortalama / 90p yanıt (ms) | 2,6 / 4 | 172,6 / 157 | Fark; ağ, TLS ve ters vekil (reverse proxy) gecikmesinden geliyor. 90p ortalamadan düşük, çünkü birkaç istek 10–50 sn'lik zaman aşımına uğradı ve ortalamayı yukarı çekti. |
+| Throughput (istek/sn) | 348,9 | 136,0 | Kullanıcılar yanıtı beklediği için gecikme arttıkça istek hızı düşüyor. |
+| Kaybolan para / başarılı yatırma | %75 | %10 | Hata iki ortamda da var. Canlıda istekler daha seyrek çakıştığı için oran düşük. |
+| Transferde HTTP 500 | %22 | %0,74 | Aynı neden: daha az çakışma, daha az kilitlenme. Ama sıfır değil. |
+| Ağ kaynaklı hata (soket/zaman aşımı) | 0 | 15 istek | Yalnızca canlıda; uygulama hatası değil, altyapı gözlemi. Yine de istemci açısından yanıt alınamayan işlemler. |
+
+**Sonuç:** Performans hedefleri açısından canlı servis yük altında kabul edilebilir hızda (90p ≈ 157 ms,
+hata %0,24). Ancak **doğruluk** açısından başarısız. Hata oranı neredeyse sıfır görünürken kullanıcıya
+"başarılı" denen paranın %10'u kayboluyor. Bu hata yalnızca test sonunda yapılan bakiye tutarlılık
+kontrolüyle görülebiliyor.
 <!-- CANLI_SONUC_BITIS -->
 
 ---
@@ -487,10 +545,10 @@ test kodundaki atıflar bozulmasın diye sonraki numaralar kaydırılmadı.
 | H-13 | Reddedilen yatırma/çekim denemeleri için FAILED kaydı oluşmuyor | R-2.7, R-3.8, Bölüm 6 | EP-16, EP-17, `para_yatirma_limitleri.feature`, `para_cekme.feature`, LV-14 | 1 FAILED kayıt / **0** | EP, BDD, API; kapsama raporunda erişilemeyen dal | Orta (denetim izi kaybı) |
 | H-14 | Olmayan hesap sorgusu 404 yerine 200 ve boş gövde dönüyor | R-10.2 | API-08, LV-05 | 404 / **200** | API (yalnızca HTTP katmanında görünür) | Orta |
 | H-15 | Hesap numarası benzersizliği garanti değil (kontrol ve `unique` kısıtı yok) | R-1.5 | WB-13 | iki farklı numara / **ikisine de 7000933900** | Beyaz kutu, kod incelemesi | Orta (olasılık düşük, etkisi büyük) |
-| H-16 | Eşzamanlı işlemlerde kayıp güncelleme (lost update): başarılı denen para kayboluyor | R-2.5, G-5 | CONC-01, CONC-02, LV-C1, LV-C2, JMeter tutarlılık kontrolü | 132.710 / **33.440** TL (JMeter); 5.000 / **1.510** (CONC-01); toplam 100.000 / **99.864** | Performans/eşzamanlılık (**yalnızca yük altında**), kod incelemesi | **Kritik** |
-| H-17 | Ters yönlü eşzamanlı transferler kilitlenip HTTP 500 dönüyor | G-5, Bölüm 7 (500 yalnızca beklenmeyen hata) | JMeter Senaryo 2 | 200 / **%22 oranında 500** (`Deadlock detected`) | Performans (**yalnızca yük altında**) | Yüksek |
+| H-16 | Eşzamanlı işlemlerde kayıp güncelleme (lost update): başarılı denen para kayboluyor | R-2.5, G-5 | CONC-01, CONC-02, LV-C1, LV-C2, JMeter tutarlılık kontrolü | Yerel JMeter: 132.710 / **33.440** TL; canlı JMeter: 52.270 / **46.930** TL; CONC-01: 5.000 / **1.510**; transfer toplamı 100.000 / **99.864** (yerel), **99.978** (canlı) | Performans/eşzamanlılık (**yalnızca yük altında**), kod incelemesi | **Kritik** |
+| H-17 | Ters yönlü eşzamanlı transferler kilitlenip HTTP 500 dönüyor | G-5, Bölüm 7 (500 yalnızca beklenmeyen hata) | JMeter Senaryo 2 | 200 / yerelde **%22**, canlıda **%0,74** oranında 500 (`Deadlock detected`) | Performans (**yalnızca yük altında**) | Yüksek |
 
-**Yalnızca eşzamanlılık / yük altında bulunanlar:** H-16 ve H-17. Bu iki hata tek istekli
+**Yalnızca eşzamanlılık / yük altında bulunanlar:** H-16 ve H-17. İkisi de **canlı serviste de** kanıtlandı: JMeter'de 5.340 TL kayıp, LV-C1'de 260 TL kayıp, 15 transferde HTTP 500 (Bölüm 7.2). Bu iki hata tek istekli
 hiçbir testte (birim, BDD, API) görünmez. H-16'da her istek tek başına 200 döner ve doğru bakiyeyi
 gösterir; hata ancak çok sayıda istekten sonra yapılan toplam kontrolünde ortaya çıkar.
 
