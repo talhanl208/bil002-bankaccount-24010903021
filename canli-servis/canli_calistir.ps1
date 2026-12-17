@@ -37,6 +37,16 @@ $env:PYTHONIOENCODING = "utf-8"
 python -I canli-servis\kabul_testi.py --eszamanli
 Remove-Item Env:BIL002_BASE_URL
 
+Write-Host "`n[2b] Postman koleksiyonu (newman) canli servise karsi..."
+$newman = "C:\projeler\araclar\newman\node_modules\.bin\newman.cmd"
+if (Test-Path $newman) {
+    & $newman run docs\postman\bankaccount.postman_collection.json `
+        -e docs\postman\BIL002-Canli.postman_environment.json --env-var "baseUrl=$base" `
+        --reporters cli,junit --reporter-junit-export docs\postman\sonuclar\newman-canli-junit.xml `
+        --color off 2>&1 | Out-File -Encoding utf8 docs\postman\sonuclar\newman-canli.txt
+    Get-Content docs\postman\sonuclar\newman-canli.txt -Tail 14
+} else { Write-Host "      newman bulunamadi, atlandi" }
+
 Write-Host "`n[3/4] JMeter yuk testi ($Kullanici kullanici, $Sure sn + transfer senaryosu)..."
 $d = "performans\sonuclar\canli"
 if (Test-Path $d) { Remove-Item -Recurse -Force $d }
@@ -52,7 +62,7 @@ $env:JVM_ARGS = "-Dfile.encoding=UTF-8"
 Write-Host "`n[4/4] Ozet ve token temizligi..."
 python -I performans\ozet_cikar.py $d
 $temizlenen = 0
-Get-ChildItem -Recurse -File $d, canli-servis\sonuclar -Include *.jtl, *.csv, *.md, *.txt, *.json, *.html, *.js |
+Get-ChildItem -Recurse -File $d, canli-servis\sonuclar, docs\postman\sonuclar -Include *.xml, *.jtl, *.csv, *.md, *.txt, *.json, *.html, *.js |
     ForEach-Object {
         $icerik = [IO.File]::ReadAllText($_.FullName)
         if ($icerik.Contains($token)) {
