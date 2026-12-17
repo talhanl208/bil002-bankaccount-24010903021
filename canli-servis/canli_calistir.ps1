@@ -1,0 +1,66 @@
+# BIL002 - Canlı servise karşı kabul testi + JMeter yük testi
+#
+# Önce https://lab.mykucukkara.com adresinden "Örneğimi başlat" deyin (örnek ~180 dk açık kalır).
+# Sonra repo kökünde:  powershell -ExecutionPolicy Bypass -File canli-servis\canli_calistir.ps1
+#
+# Token yalnızca bu oturumun belleğinde tutulur; hiçbir dosyaya yazılmaz. Betik sonunda çıktı
+# dosyalarında token geçiyorsa <TOKEN> ile değiştirilir.
+
+param(
+    [string]$JMeterBat = "C:\projeler\araclar\apache-jmeter-5.6.3\bin\jmeter.bat",
+    [string]$Java8Bin = "C:\Program Files\Java\jre1.8.0_441\bin",
+    [int]$Kullanici = 50,
+    [int]$Sure = 60
+)
+
+$ErrorActionPreference = "Stop"
+$repo = Split-Path -Parent $PSScriptRoot
+Set-Location $repo
+
+$guvenli = Read-Host "Canli servis token'iniz (ekranda gorunmez)" -AsSecureString
+$token = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
+    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($guvenli)).Trim()
+if (-not $token) { throw "Token bos olamaz" }
+$base = "https://lab.mykucukkara.com/s/$token"
+
+Write-Host "`n[1/4] Ornek erisilebilir mi kontrol ediliyor..."
+try {
+    $r = Invoke-WebRequest -UseBasicParsing -Uri "$base/api/accounts" -UserAgent "Mozilla/5.0" -TimeoutSec 30
+    Write-Host "      HTTP $($r.StatusCode) - ornek calisiyor"
+} catch {
+    throw "Ornege ulasilamadi. Portaldan 'Ornegimi baslat' dediniz mi? Hata: $($_.Exception.Message -replace [regex]::Escape($token), '<TOKEN>')"
+}
+
+Write-Host "`n[2/4] Kabul ve kesif testi (Python)..."
+$env:BIL002_BASE_URL = $base
+$env:PYTHONIOENCODING = "utf-8"
+python -I canli-servis\kabul_testi.py --eszamanli
+Remove-Item Env:BIL002_BASE_URL
+
+Write-Host "`n[3/4] JMeter yuk testi ($Kullanici kullanici, $Sure sn + transfer senaryosu)..."
+$d = "performans\sonuclar\canli"
+if (Test-Path $d) { Remove-Item -Recurse -Force $d }
+New-Item -ItemType Directory -Force $d | Out-Null
+$env:PATH = "$Java8Bin;" + $env:PATH
+$env:JVM_ARGS = "-Dfile.encoding=UTF-8"
+& $JMeterBat -n -t performans\bankaccount-yuk-testi.jmx `
+    -Jprotokol=https -Jsunucu=lab.mykucukkara.com -Jport=443 "-JonEk=/s/$token" `
+    -Jkullanici=$Kullanici -Jsure=$Sure -JtransferKullanici=20 -JtransferSure=30 `
+    "-JsonucDizini=$d" -l "$d\sonuclar.jtl" -e -o "$d\html-rapor" -j "$env:TEMP\jmeter-canli.log" |
+    Select-String -Pattern "summary =|end of run"
+
+Write-Host "`n[4/4] Ozet ve token temizligi..."
+python -I performans\ozet_cikar.py $d
+$temizlenen = 0
+Get-ChildItem -Recurse -File $d, canli-servis\sonuclar -Include *.jtl, *.csv, *.md, *.txt, *.json, *.html, *.js |
+    ForEach-Object {
+        $icerik = [IO.File]::ReadAllText($_.FullName)
+        if ($icerik.Contains($token)) {
+            [IO.File]::WriteAllText($_.FullName, $icerik.Replace($token, "<TOKEN>"), (New-Object Text.UTF8Encoding $false))
+            $temizlenen++
+        }
+    }
+Write-Host "      Token gecen $temizlenen dosya temizlendi."
+Get-Content "$d\tutarlilik.txt" -Encoding utf8
+Write-Host "`nBitti. Sonuclar: canli-servis\sonuclar\kabul_canli.md ve $d\"
+$token = $null
