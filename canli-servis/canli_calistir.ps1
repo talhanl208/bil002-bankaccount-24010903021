@@ -2,6 +2,7 @@
 #
 # Önce https://lab.mykucukkara.com adresinden "Örneğimi başlat" deyin (örnek ~180 dk açık kalır).
 # Sonra repo kökünde:  powershell -ExecutionPolicy Bypass -File canli-servis\canli_calistir.ps1
+# Biten adımları atlamak için:  ... canli_calistir.ps1 -KabulAtla -NewmanAtla
 #
 # Token yalnızca bu oturumun belleğinde tutulur; hiçbir dosyaya yazılmaz. Betik sonunda çıktı
 # dosyalarında token geçiyorsa <TOKEN> ile değiştirilir.
@@ -10,7 +11,9 @@ param(
     [string]$JMeterBat = "C:\projeler\araclar\apache-jmeter-5.6.3\bin\jmeter.bat",
     [string]$Java8Bin = "C:\Program Files\Java\jre1.8.0_441\bin",
     [int]$Kullanici = 50,
-    [int]$Sure = 60
+    [int]$Sure = 60,
+    [switch]$KabulAtla,     # kabul testi zaten kosulduysa (kabul_canli.md varsa) tekrar kosma
+    [switch]$NewmanAtla
 )
 
 $ErrorActionPreference = "Stop"
@@ -40,21 +43,26 @@ try {
     throw "Ornege ulasilamadi. Portaldan 'Ornegimi baslat' dediniz mi? Hata: $($_.Exception.Message -replace [regex]::Escape($token), '<TOKEN>')"
 }
 
+# Dis programlarin (python, newman, jmeter) stderr uyarilari Windows PowerShell 5.1'de hata sayilip
+# betigi durdurmasin diye bundan sonra Continue kullanilir.
+$ErrorActionPreference = "Continue"
+
+if ($KabulAtla) { Write-Host "`n[2/4] Kabul testi atlandi (-KabulAtla)" } else {
 Write-Host "`n[2/4] Kabul ve kesif testi (Python)..."
 $env:BIL002_BASE_URL = $base
 $env:BIL002_ISTEK_ARALIGI = "0.2"   # canli sunucuya saygili hiz; baglanti kopmalarini azaltir
 $env:PYTHONIOENCODING = "utf-8"
 python -I canli-servis\kabul_testi.py --eszamanli
 Remove-Item Env:BIL002_BASE_URL, Env:BIL002_ISTEK_ARALIGI
+}
 
 Write-Host "`n[2b] Postman koleksiyonu (newman) canli servise karsi..."
 $newman = "C:\projeler\araclar\newman\node_modules\.bin\newman.cmd"
-if (Test-Path $newman) {
-    & $newman run docs\postman\bankaccount.postman_collection.json `
-        -e docs\postman\BIL002-Canli.postman_environment.json --env-var "baseUrl=$base" `
-        --reporters cli,junit --reporter-junit-export docs\postman\sonuclar\newman-canli-junit.xml `
-        --color off 2>&1 | Out-File -Encoding utf8 docs\postman\sonuclar\newman-canli.txt
-    Get-Content docs\postman\sonuclar\newman-canli.txt -Tail 14
+if ($NewmanAtla) { Write-Host "      atlandi (-NewmanAtla)" } elseif (Test-Path $newman) {
+    $env:NODE_NO_WARNINGS = "1"
+    # cmd ile yonlendirme: stderr satirlari PowerShell hata kaydina donusmez
+    cmd /c "`"$newman`" run docs\postman\bankaccount.postman_collection.json -e docs\postman\BIL002-Canli.postman_environment.json --env-var `"baseUrl=$base`" --reporters cli,junit --reporter-junit-export docs\postman\sonuclar\newman-canli-junit.xml --color off > docs\postman\sonuclar\newman-canli.txt 2>&1"
+    Get-Content docs\postman\sonuclar\newman-canli.txt -Tail 14 -Encoding utf8
 } else { Write-Host "      newman bulunamadi, atlandi" }
 
 Write-Host "`n[3/4] JMeter yuk testi ($Kullanici kullanici, $Sure sn + transfer senaryosu)..."
