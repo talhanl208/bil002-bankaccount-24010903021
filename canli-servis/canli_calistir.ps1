@@ -42,9 +42,10 @@ try {
 
 Write-Host "`n[2/4] Kabul ve kesif testi (Python)..."
 $env:BIL002_BASE_URL = $base
+$env:BIL002_ISTEK_ARALIGI = "0.2"   # canli sunucuya saygili hiz; baglanti kopmalarini azaltir
 $env:PYTHONIOENCODING = "utf-8"
 python -I canli-servis\kabul_testi.py --eszamanli
-Remove-Item Env:BIL002_BASE_URL
+Remove-Item Env:BIL002_BASE_URL, Env:BIL002_ISTEK_ARALIGI
 
 Write-Host "`n[2b] Postman koleksiyonu (newman) canli servise karsi..."
 $newman = "C:\projeler\araclar\newman\node_modules\.bin\newman.cmd"

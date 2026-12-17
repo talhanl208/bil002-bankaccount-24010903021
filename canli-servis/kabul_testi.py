@@ -30,21 +30,39 @@ BASE = os.environ.get("BIL002_BASE_URL", "").rstrip("/")
 UA = "Mozilla/5.0 (BIL002 kabul testi)"
 
 
+ARALIK = float(os.environ.get("BIL002_ISTEK_ARALIGI", "0"))  # ardışık istekler arası bekleme (sn)
+DENEME = 5
+
+
 def istek(metot, yol, govde=None):
-    """HTTP isteği atar; (durum_kodu, json_gövde) döndürür."""
+    """HTTP isteği atar; (durum_kodu, json_gövde) döndürür.
+
+    Bağlantı düzeyindeki geçici hatalarda (TLS el sıkışmasında bağlantının sıfırlanması, zaman aşımı)
+    artan beklemeyle en fazla DENEME kez yeniden dener. HTTP hata kodları (4xx/5xx) yeniden denenmez;
+    onlar test edilen davranıştır.
+    """
     veri = None if govde is None else json.dumps(govde).encode("utf-8")
-    req = urllib.request.Request(BASE + yol, data=veri, method=metot,
-                                 headers={"Content-Type": "application/json", "User-Agent": UA})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as yanit:
-            ham = yanit.read().decode("utf-8")
-            return yanit.status, (json.loads(ham) if ham.strip() else None)
-    except urllib.error.HTTPError as hata:
-        ham = hata.read().decode("utf-8", errors="replace")
+    for deneme in range(1, DENEME + 1):
+        if ARALIK:
+            time.sleep(ARALIK)
+        req = urllib.request.Request(BASE + yol, data=veri, method=metot,
+                                     headers={"Content-Type": "application/json", "User-Agent": UA})
         try:
-            return hata.code, json.loads(ham)
-        except ValueError:
-            return hata.code, ham
+            with urllib.request.urlopen(req, timeout=30) as yanit:
+                ham = yanit.read().decode("utf-8")
+                return yanit.status, (json.loads(ham) if ham.strip() else None)
+        except urllib.error.HTTPError as hata:
+            ham = hata.read().decode("utf-8", errors="replace")
+            try:
+                return hata.code, json.loads(ham)
+            except ValueError:
+                return hata.code, ham
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as hata:
+            if deneme == DENEME:
+                raise
+            print(f"       ! bağlantı hatası ({type(getattr(hata, 'reason', hata)).__name__}), "
+                  f"{deneme}. yeniden deneme...", file=sys.stderr)
+            time.sleep(1.5 * deneme)
 
 
 def hesap(tur="STANDARD", bakiye=1000.0, ad="Canli Test"):
@@ -165,8 +183,11 @@ def eszamanlilik(kullanici=20, adet=15):
     def yatir(_):
         basarili = 0
         for _ in range(adet):
-            if istek("POST", f"/api/accounts/{no}/deposit", {"amount": 10})[0] == 200:
-                basarili += 1
+            try:
+                if istek("POST", f"/api/accounts/{no}/deposit", {"amount": 10})[0] == 200:
+                    basarili += 1
+            except (urllib.error.URLError, ConnectionError, TimeoutError):
+                pass  # yanıt alınamayan istek başarılı sayılmaz
         return basarili
 
     with ThreadPoolExecutor(kullanici) as havuz:
@@ -180,10 +201,11 @@ def eszamanlilik(kullanici=20, adet=15):
 
     def transfer(i):
         for _ in range(adet):
-            if i % 2 == 0:
-                istek("POST", "/api/transactions/transfer", {"fromAccount": a, "toAccount": b, "amount": 7})
-            else:
-                istek("POST", "/api/transactions/transfer", {"fromAccount": b, "toAccount": a, "amount": 3})
+            kaynak, hedef, tutar = (a, b, 7) if i % 2 == 0 else (b, a, 3)
+            try:
+                istek("POST", "/api/transactions/transfer", {"fromAccount": kaynak, "toAccount": hedef, "amount": tutar})
+            except (urllib.error.URLError, ConnectionError, TimeoutError):
+                pass
 
     with ThreadPoolExecutor(kullanici) as havuz:
         list(havuz.map(transfer, range(kullanici)))
