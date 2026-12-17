@@ -17,10 +17,13 @@ $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 
-$guvenli = Read-Host "Canli servis token'iniz (ekranda gorunmez)" -AsSecureString
-$token = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
+$guvenli = Read-Host "Canli servis token'iniz ya da portalin verdigi tam adres (ekranda gorunmez)" -AsSecureString
+$girdi = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
     [Runtime.InteropServices.Marshal]::SecureStringToBSTR($guvenli)).Trim()
+# Tam adres (https://lab.mykucukkara.com/s/<TOKEN>/...) yapistirildiysa yalnizca token kismini al
+if ($girdi -match '/s/([^/?#\s]+)') { $token = $Matches[1] } else { $token = $girdi.Trim('/', ' ', '"', "'") }
 if (-not $token) { throw "Token bos olamaz" }
+Write-Host ("      Token alindi ({0} karakter)." -f $token.Length)
 $base = "https://lab.mykucukkara.com/s/$token"
 
 Write-Host "`n[1/4] Ornek erisilebilir mi kontrol ediliyor..."
@@ -28,6 +31,12 @@ try {
     $r = Invoke-WebRequest -UseBasicParsing -Uri "$base/api/accounts" -UserAgent "Mozilla/5.0" -TimeoutSec 30
     Write-Host "      HTTP $($r.StatusCode) - ornek calisiyor"
 } catch {
+    $kod = $null; if ($_.Exception.Response) { $kod = [int]$_.Exception.Response.StatusCode }
+    if ($kod -eq 404) {
+        Write-Host "      404: Bu token icin calisan ornek bulunamadi. Olasi nedenler:" -ForegroundColor Yellow
+        Write-Host "        - Portalda 'Ornegimi baslat' denmedi ya da ornegin suresi doldu (yeniden baslatin)" -ForegroundColor Yellow
+        Write-Host "        - Token eksik/fazla kopyalandi (portaldaki adresin /s/ sonrasindaki kismi olmali)" -ForegroundColor Yellow
+    }
     throw "Ornege ulasilamadi. Portaldan 'Ornegimi baslat' dediniz mi? Hata: $($_.Exception.Message -replace [regex]::Escape($token), '<TOKEN>')"
 }
 
