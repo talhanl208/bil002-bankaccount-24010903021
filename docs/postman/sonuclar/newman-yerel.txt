@@ -1,0 +1,245 @@
+newman.cmd : (node:25504) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+At line:1 char:769
++ ... ewman.cmd"; & $nm run docs\postman\bankaccount.postman_collection.jso ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:25504) [D...ts.F_OK instead:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+BIL002 BankAccount API
+
+Folder 01 Hazırlık - hesap açma
+Sub-folder Ayşe Yılmaz (STANDARD, 1000 TL)
+  POST http://localhost:8080/api/accounts [201 Created, 378B, 193ms]
+  Pass  201 veya 200 döndü
+  Pass  HTTP 201 Created (API referansı)
+  Pass  ACTIVE ve 10 haneli numara (R-1.5, R-1.6)
+  Pass  Başlangıç bakiyesi 1000
+
+Sub-folder Mehmet Kaya (STANDARD, 0 TL)
+  POST http://localhost:8080/api/accounts [201 Created, 373B, 10ms]
+  Pass  201 veya 200 döndü
+  Pass  HTTP 201 Created (API referansı)
+  Pass  ACTIVE ve 10 haneli numara (R-1.5, R-1.6)
+  Pass  Başlangıç bakiyesi 0
+
+Sub-folder Kapanacak Hesap (STANDARD, 100 TL)
+  POST http://localhost:8080/api/accounts [201 Created, 379B, 8ms]
+  Pass  201 veya 200 döndü
+  Pass  HTTP 201 Created (API referansı)
+  Pass  ACTIVE ve 10 haneli numara (R-1.5, R-1.6)
+  Pass  Başlangıç bakiyesi 100
+
+Sub-folder API-02 Boş ad -> 400
+  POST http://localhost:8080/api/accounts [400 Bad Request, 287B, 19ms]
+  Pass  HTTP 400 (R-1.1)
+  Pass  Hata gövdesi §7 formatında
+
+Sub-folder API-03 Geçersiz tür -> 400
+  POST http://localhost:8080/api/accounts [400 Bad Request, 304B, 14ms]
+  Pass  HTTP 400 (R-1.2)
+  Pass  Hata gövdesi §7 formatında
+
+Sub-folder API-05 Negatif başlangıç bakiyesi -> 400 [H-01]
+  POST http://localhost:8080/api/accounts [201 Created, 367B, 10ms]
+  1. HTTP 400 (R-1.4)
+
+Folder 02 Sorgulama
+Sub-folder API-06 Tüm hesaplar -> 200
+  GET http://localhost:8080/api/accounts [200 OK, 980B, 16ms]
+  Pass  HTTP 200
+  Pass  Dizi ve açılan hesabı içeriyor
+
+Sub-folder API-07 Hesap bilgisi -> 200
+  GET http://localhost:8080/api/accounts/9395025429 [200 OK, 369B, 40ms]
+  Pass  HTTP 200 (R-10.1)
+  Pass  Bakiye 1000
+
+Sub-folder API-08 Olmayan hesap -> 404 [H-14]
+  GET http://localhost:8080/api/accounts/1000000001 [200 OK, 123B, 10ms]
+  2. HTTP 404 (R-10.2)
+
+Folder 03 Para yatırma ve çekme
+Sub-folder API-09 Para yatır 500 -> 200
+  POST http://localhost:8080/api/accounts/9395025429/deposit [200 OK, 371B, 74ms]
+  Pass  HTTP 200
+  Pass  Bakiye 1500
+
+Sub-folder API-12 Para yatır 0 -> 400 [H-03]
+  POST http://localhost:8080/api/accounts/9395025429/deposit [200 OK, 370B, 16ms]
+  3. HTTP 400 (R-2.2)
+
+Sub-folder API-10 Eksik amount -> 400
+  POST http://localhost:8080/api/accounts/9395025429/deposit [400 Bad Request, 310B, 17ms]
+  Pass  HTTP 400
+  Pass  Hata gövdesi §7 formatında
+
+Sub-folder API-11 Limit aşımı 10.000,01 -> 422
+  POST http://localhost:8080/api/accounts/9395025429/deposit [422 Unprocessable Entity (WebDAV) (RFC 4918), 399B, 13ms]
+  Pass  HTTP 422 (R-2.4)
+  Pass  Hata gövdesi §7 formatında
+
+Sub-folder API-10b Olmayan hesaba yatır -> 404
+  POST http://localhost:8080/api/accounts/1000000002/deposit [404 Not Found, 331B, 13ms]
+  Pass  HTTP 404 (R-2.1)
+
+Sub-folder API-13 Para çek 200 -> 200
+  POST http://localhost:8080/api/accounts/9395025429/withdraw [200 OK, 371B, 36ms]
+  Pass  HTTP 200
+  Pass  Bakiye 1300
+
+Sub-folder API-13b Yetersiz bakiye -> 422
+  POST http://localhost:8080/api/accounts/9395025429/withdraw [422 Unprocessable Entity (WebDAV) (RFC 4918), 360B, 10ms]
+  Pass  HTTP 422 (R-3.4)
+  Pass  Hata gövdesi §7 formatında
+
+Folder 04 Transfer
+Sub-folder API-22 Transfer 300 -> 200
+  POST http://localhost:8080/api/transactions/transfer [200 OK, 265B, 37ms]
+  Pass  HTTP 200
+  Pass  Mesaj: Transfer başarılı
+
+Sub-folder API-22b Hedef bakiye 300
+  GET http://localhost:8080/api/accounts/6682536318 [200 OK, 368B, 9ms]
+  Pass  HTTP 200
+  Pass  Bakiye 300
+
+Sub-folder API-26 Aynı hesaba transfer -> 400 [H-09]
+  POST http://localhost:8080/api/transactions/transfer [200 OK, 264B, 15ms]
+  4. HTTP 400 (R-4.4)
+
+Sub-folder API-23 Eksik alan -> 400
+  POST http://localhost:8080/api/transactions/transfer [400 Bad Request, 328B, 8ms]
+  Pass  HTTP 400
+  Pass  Hata gövdesi §7 formatında
+
+Sub-folder API-24 Yetersiz bakiye -> 422
+  POST http://localhost:8080/api/transactions/transfer [422 Unprocessable Entity (WebDAV) (RFC 4918), 374B, 17ms]
+  Pass  HTTP 422 (R-4.5)
+
+Folder 05 Faiz ve işlem geçmişi
+Sub-folder API-19 Faiz uygula (STANDARD 1.000) -> 1.002,50 [H-12]
+  POST http://localhost:8080/api/accounts/9395025429/interest [200 OK, 371B, 14ms]
+  Pass  HTTP 200
+  5. Bakiye 1002.5
+
+Sub-folder API-21 İşlem geçmişi -> 200, en yeni ilk
+  GET http://localhost:8080/api/accounts/9395025429/transactions [200 OK, 1.49kB, 20ms]
+  Pass  HTTP 200
+  Pass  En yeni işlem ilk sırada (R-9.3)
+
+Sub-folder API-27 Alternatif geçmiş yolu -> 200
+  GET http://localhost:8080/api/transactions/6682536318 [200 OK, 362B, 15ms]
+  Pass  HTTP 200
+  Pass  Hedef hesapta TRANSFER kaydı
+
+Folder 06 Hesap durumu
+Sub-folder API-15 Dondur -> 200 FROZEN
+  POST http://localhost:8080/api/accounts/9395025429/freeze [200 OK, 371B, 12ms]
+  Pass  HTTP 200
+  Pass  FROZEN
+
+Sub-folder API-16 Tekrar dondur -> 409 [H-10]
+  POST http://localhost:8080/api/accounts/9395025429/freeze [200 OK, 370B, 9ms]
+  6. HTTP 409 (R-5.1)
+
+Sub-folder API-11b Dondurulmuş hesaba yatır -> 409
+  POST http://localhost:8080/api/accounts/9395025429/deposit [409 Conflict, 338B, 8ms]
+  Pass  HTTP 409 (R-2.3)
+  Pass  Hata gövdesi §7 formatında
+
+Sub-folder API-14 Dondurulmuş hesaptan çek -> 409 [H-04]
+  POST http://localhost:8080/api/accounts/9395025429/withdraw [200 OK, 370B, 11ms]
+  7. HTTP 409 (R-3.3)
+
+Sub-folder API-25 Dondurulmuş hesaba transfer -> 409 [H-08]
+  POST http://localhost:8080/api/transactions/transfer [200 OK, 264B, 21ms]
+  8. HTTP 409 (R-4.3)
+
+Sub-folder API-15b Dondurmayı kaldır -> 200 ACTIVE
+  POST http://localhost:8080/api/accounts/9395025429/unfreeze [200 OK, 371B, 9ms]
+  Pass  HTTP 200
+  Pass  ACTIVE
+
+Sub-folder API-15c Aktif hesabı çöz -> 409
+  POST http://localhost:8080/api/accounts/9395025429/unfreeze [409 Conflict, 350B, 10ms]
+  Pass  HTTP 409 (R-6.1)
+
+Sub-folder API-18 Bakiyeli hesabı kapat -> 409 [H-11]
+  POST http://localhost:8080/api/accounts/3597548910/close [200 OK, 373B, 11ms]
+  9. HTTP 409 (R-7.2)
+
+Folder 07 Yalnızca yerel - TDD hesap özeti
+Sub-folder TDD Hesap özeti -> 200
+  GET http://localhost:8080/api/accounts/6682536318/summary [200 OK, 257B, 19ms]
+  Pass  HTTP 200
+  Pass  Özet alanları
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                33 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                33 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 0 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                61 |                9 |
+------------------------------------------------------------------
+| total run duration: 3.4s                                       |
+------------------------------------------------------------------
+| total data received: 7.51kB (approx)                           |
+------------------------------------------------------------------
+| average response time: 22ms [min: 8ms, max: 193ms, s.d.: 32ms] |
+------------------------------------------------------------------
+
+  #  failure         detail                                                                                     
+                                                                                                                
+ 1.  AssertionError  HTTP 400 (R-1.4)                                                                           
+                     expected response to have status code 400 but got 201                                      
+                     at assertion:0 in test-script                                                              
+                     inside "01 Hazırlık - hesap açma / API-05 Negatif başlangıç bakiyesi -> 400 [H-01]"        
+                                                                                                                
+ 2.  AssertionError  HTTP 404 (R-10.2)                                                                          
+                     expected response to have status code 404 but got 200                                      
+                     at assertion:0 in test-script                                                              
+                     inside "02 Sorgulama / API-08 Olmayan hesap -> 404 [H-14]"                                 
+                                                                                                                
+ 3.  AssertionError  HTTP 400 (R-2.2)                                                                           
+                     expected response to have status code 400 but got 200                                      
+                     at assertion:0 in test-script                                                              
+                     inside "03 Para yatırma ve çekme / API-12 Para yatır 0 -> 400 [H-03]"                      
+                                                                                                                
+ 4.  AssertionError  HTTP 400 (R-4.4)                                                                           
+                     expected response to have status code 400 but got 200                                      
+                     at assertion:0 in test-script                                                              
+                     inside "04 Transfer / API-26 Aynı hesaba transfer -> 400 [H-09]"                           
+                                                                                                                
+ 5.  AssertionError  Bakiye 1002.5                                                                              
+                     expected 1002 to be close to 1002.5 +/- 0.001                                              
+                     at assertion:1 in test-script                                                              
+                     inside "05 Faiz ve işlem geçmişi / API-19 Faiz uygula (STANDARD 1.000) -> 1.002,50 [H-12]" 
+                                                                                                                
+ 6.  AssertionError  HTTP 409 (R-5.1)                                                                           
+                     expected response to have status code 409 but got 200                                      
+                     at assertion:0 in test-script                                                              
+                     inside "06 Hesap durumu / API-16 Tekrar dondur -> 409 [H-10]"                              
+                                                                                                                
+ 7.  AssertionError  HTTP 409 (R-3.3)                                                                           
+                     expected response to have status code 409 but got 200                                      
+                     at assertion:0 in test-script                                                              
+                     inside "06 Hesap durumu / API-14 Dondurulmuş hesaptan çek -> 409 [H-04]"                   
+                                                                                                                
+ 8.  AssertionError  HTTP 409 (R-4.3)                                                                           
+                     expected response to have status code 409 but got 200                                      
+                     at assertion:0 in test-script                                                              
+                     inside "06 Hesap durumu / API-25 Dondurulmuş hesaba transfer -> 409 [H-08]"                
+                                                                                                                
+ 9.  AssertionError  HTTP 409 (R-7.2)                                                                           
+                     expected response to have status code 409 but got 200                                      
+                     at assertion:0 in test-script                                                              
+                     inside "06 Hesap durumu / API-18 Bakiyeli hesabı kapat -> 409 [H-11]"                      
